@@ -345,8 +345,24 @@ def wecom():
         msg = parse_message(msg_xml)
         print(f">>> 识别消息类型: {msg.type}", flush=True)
 
-        # --- A. 处理文件消息 (PDF) ---
-        if msg.type == 'file':
+# --- A. 处理事件消息 (首次关注/进入应用) ---
+        if msg.type == 'event':
+            if msg.event in ['subscribe', 'enter_agent']:
+                welcome_text = (
+                    "欢迎唤醒 **稍后阅读粉碎机**！🚀\n\n"
+                    "我是你对抗信息焦虑的秘密武器。请尽情向我“倒垃圾”，我会为你提炼黄金。\n\n"
+                    "🔧 **核心能力：**\n"
+                    "🔗 **发链接**：自动穿透风控，提取长文精华。\n"
+                    "📄 **发 PDF**：深度阅读，总结核心观点。\n"
+                    "🔑 **配钥匙**：回复 `[cookie] 平台名: 你的cookie` 更新专享门禁卡。\n"
+                    "🌅 **收晨报**：每日 8:00，昨日精华自动汇编送达。\n\n"
+                    "现在，丢个“吃灰”很久的链接过来试试？"
+                )
+                reply = create_reply(welcome_text, message=msg)
+                return crypto.encrypt_message(reply.render(), nonce, timestamp)
+
+        # --- B. 处理文件消息 (PDF) ---
+        elif msg.type == 'file':
             # 1. 安全获取文件名
             file_name = getattr(msg, 'file_name', '未知文件')
             
@@ -385,8 +401,7 @@ def wecom():
                 # 光速返回 HTTP 200，让企微知道我们收到了
                 return crypto.encrypt_message(reply.render(), nonce, timestamp)
 
-        # --- B. 处理原有文本消息 ---
-
+        # --- C. 处理文本消息 ---
         elif msg.type == 'text':
             content_text = msg.content.strip()
             print(f"\n[收到有效文本]: 长度 {len(content_text)} 字符", flush=True)
@@ -424,12 +439,13 @@ def wecom():
                 )
                 reply = create_reply(loading_msg, message=msg)
                 return crypto.encrypt_message(reply.render(), nonce, timestamp)
-            # 3. 再判断特定的关键词指令
+
+            # --- 判断特定的关键词指令 ---
             elif content_text == 'Hello':
                 reply = create_reply('World', message=msg)
                 return crypto.encrypt_message(reply.render(), nonce, timestamp)
 
-            # 4. 最后：如果以上都不是，则作为标题关键词进行搜索
+            # --- 最后：如果以上都不是，则作为标题关键词进行搜索 ---
             else:
                 print(f">>> 用户尝试查询标题: {content_text}", flush=True)
                 result = search_url_by_title(content_text)
@@ -443,14 +459,9 @@ def wecom():
                 reply = create_reply(reply_text, message=msg)
                 return crypto.encrypt_message(reply.render(), nonce, timestamp)
 
-            if msg.content.strip() == 'Hello':
-                reply = create_reply('World', message=msg)
-                return crypto.encrypt_message(reply.render(), nonce, timestamp)
-
     except Exception as e:
         print(f"[全局异常]: {e}", flush=True)
 
     return 'success'
-
 if __name__ == '__main__':
     app.run(host='0.0.0.0', port=8080, debug=False)
