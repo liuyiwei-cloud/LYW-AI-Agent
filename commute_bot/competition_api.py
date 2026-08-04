@@ -52,7 +52,7 @@ def get_raw_driving_data(start_lat, start_lng, end_lat, end_lng):
         res = requests.get(url, timeout=5).json()
         return res.get("result", {})
     except Exception as e:
-        return {"error": str(e)}
+        return {"error": str(e)}   
 
 def get_raw_weather_data(lng, lat):
     """透传和风天气原始结果"""
