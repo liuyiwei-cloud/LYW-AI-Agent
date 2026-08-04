@@ -13,7 +13,7 @@ DB_CONFIG = {
 }
 
 # 增加一个简单的鉴权 Token，防止 API 被恶意调用
-API_SECRET = "your_custom_secret_token_123"
+API_SECRET = "lyw_api_2026_xyz"
 
 def verify_token(req):
     return req.headers.get("Authorization") == f"Bearer {API_SECRET}"
