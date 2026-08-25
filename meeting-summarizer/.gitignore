@@ -1,0 +1,6 @@
+﻿# 重要：本文件只作为示例，不要把真实密钥提交到 Git。
+.env
+.venv/
+__pycache__/
+.pytest_cache/
+outputs/
